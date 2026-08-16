@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "landingpage": {
+      "command": "node",
+      "args": ["src/mcp/index.js"]
+    }
+  }
+}

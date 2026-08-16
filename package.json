@@ -1,0 +1,32 @@
+{
+  "name": "landingpage",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Personal browser landing page: Lit widgets, a loopback desktop API, a menu-bar tray, and an MCP server.",
+  "author": "Jamey McElveen <jamey@mcelveen.us>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jameymcelveen/landingpage.git"
+  },
+  "bin": {
+    "landingpage": "./src/server/index.js",
+    "landingpage-mcp": "./src/mcp/index.js"
+  },
+  "scripts": {
+    "start": "node src/server/index.js",
+    "dev": "node src/server/index.js --no-tray",
+    "mcp": "node src/mcp/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "lit": "^3.3.3",
+    "systray2": "^2.1.4",
+    "zod": "^3.24.2"
+  }
+}
