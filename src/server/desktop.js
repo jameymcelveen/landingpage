@@ -28,18 +28,22 @@ function run(command, args, { timeoutMs = 15_000 } = {}) {
   });
 }
 
-export async function openDesktop({ url, app, path }) {
+export function darwinOpenArgs({ url, app, path }) {
   if (!url && !app && !path) {
     throw new Error("Provide url, app, or path");
   }
+  const args = [];
+  if (app) args.push("-a", app);
+  const target = url ?? path;
+  if (target) args.push(target);
+  if (args.length === 0) throw new Error("Provide url, app, or path");
+  return args;
+}
+
+export async function openDesktop({ url, app, path }) {
   const os = platform();
   if (os === "darwin") {
-    const args = [];
-    if (app) args.push("-a", app);
-    const target = url ?? path;
-    if (target) args.push(target);
-    if (args.length === 0) throw new Error("Provide url, app, or path");
-    await run("open", args);
+    await run("open", darwinOpenArgs({ url, app, path }));
     return { ok: true };
   }
   if (os === "win32") {

@@ -3,10 +3,16 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultConfig, mergeConfig, saveConfig, loadConfig } from "../src/server/store.js";
+import {
+  defaultConfig,
+  mergeConfig,
+  saveConfig,
+  loadConfig,
+  publicOrigin,
+} from "../src/server/store.js";
 
 describe("config store", () => {
-  it("fills missing sections from defaults", () => {
+  it("Given a partial config, When merging, Then missing sections come from defaults", () => {
     const merged = mergeConfig({ displayName: "Bob", server: { port: 9000 } });
     assert.equal(merged.displayName, "Bob");
     assert.equal(merged.server.port, 9000);
@@ -15,7 +21,19 @@ describe("config store", () => {
     assert.equal(merged.layout.length, 3);
   });
 
-  it("round-trips through disk", async () => {
+  it("Given a non-array links field, When merging, Then default links are kept", () => {
+    const merged = mergeConfig({ links: "nope" });
+    assert.equal(merged.links[0].id, "github");
+  });
+
+  it("Given a hostname and port, When building the public origin, Then it is http://hostname:port", () => {
+    assert.equal(
+      publicOrigin({ server: { port: 8787 }, hostname: "landingpage.local" }),
+      "http://landingpage.local:8787",
+    );
+  });
+
+  it("Given LANDINGPAGE_HOME, When saving and loading, Then displayName round-trips", async () => {
     const dir = await mkdtemp(join(tmpdir(), "landingpage-"));
     const previous = process.env.LANDINGPAGE_HOME;
     process.env.LANDINGPAGE_HOME = dir;

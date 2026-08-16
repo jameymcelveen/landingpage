@@ -8,6 +8,7 @@ import { hostsStatus, setHostsEntry } from "./hosts-file.js";
 import { getWeather } from "./providers/weather.js";
 import { getAiUsage } from "./providers/ai-usage.js";
 import { isLaunchAtLoginEnabled, setLaunchAtLogin } from "./launch-agent.js";
+import { hostAllowed, isAllowedNodeModule } from "./http-policy.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const CLIENT = join(ROOT, "src", "client");
@@ -24,47 +25,12 @@ const MIME = {
   ".woff2": "font/woff2",
 };
 
-const ALLOWED_HOSTS = new Set([
-  "127.0.0.1",
-  "localhost",
-  "[::1]",
-  "::1",
-  "landingpage.local",
-  "landingpage.localhost",
-]);
-
-const ALLOWED_NM_PREFIXES = ["lit", "lit-html", "lit-element", "@lit/"];
-
 function json(res, status, body) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
   });
   res.end(JSON.stringify(body));
-}
-
-function hostnameFromHostHeader(raw) {
-  if (!raw) return "";
-  if (raw.startsWith("[")) {
-    const end = raw.indexOf("]");
-    return end > 0 ? raw.slice(1, end).toLowerCase() : "";
-  }
-  return raw.split(":")[0].toLowerCase();
-}
-
-function hostAllowed(req, config) {
-  const hostname = hostnameFromHostHeader(req.headers.host ?? "");
-  if (!hostname) return false;
-  if (ALLOWED_HOSTS.has(hostname)) return true;
-  if (hostname === (config.hostname ?? "").toLowerCase()) return true;
-  return false;
-}
-
-function isAllowedNodeModule(rel) {
-  const posix = rel.split(sep).join("/");
-  return ALLOWED_NM_PREFIXES.some(
-    (prefix) => posix === prefix || posix.startsWith(`${prefix}/`) || posix.startsWith(prefix),
-  );
 }
 
 async function serveFile(res, abs, fallbackType) {
@@ -115,8 +81,12 @@ async function handleApi(req, res, url, config) {
 
   if (path === "/api/desktop/open" && req.method === "POST") {
     const body = await readJson(req);
-    const result = await openDesktop(body);
-    return json(res, 200, result);
+    try {
+      const result = await openDesktop(body);
+      return json(res, 200, result);
+    } catch (err) {
+      return json(res, 400, { error: err.message });
+    }
   }
 
   if (path === "/api/hosts" && req.method === "GET") {

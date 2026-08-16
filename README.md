@@ -69,6 +69,10 @@ Tools: `get_config`, `get_weather`, `get_ai_usage`, `list_links`, `open_desktop`
 
 Both of those vendor endpoints are unofficial and can change. The widget degrades to “not signed in” rather than inventing numbers.
 
+## Testing
+
+House process: [docs/TESTING.md](docs/TESTING.md). `npm test` runs the full suite.
+
 ## Layout
 
 ```
