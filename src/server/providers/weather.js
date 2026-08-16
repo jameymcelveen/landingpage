@@ -119,6 +119,15 @@ export async function fetchForecast({ latitude, longitude }) {
   };
 }
 
+export function composeWeather(forecast, location) {
+  return {
+    ...forecast,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    place: location.label,
+  };
+}
+
 export async function getWeather(config) {
   let { latitude, longitude, label } = config.weather ?? {};
   if (latitude == null || longitude == null) {
@@ -128,5 +137,5 @@ export async function getWeather(config) {
     label = located.label;
   }
   const forecast = await fetchForecast({ latitude, longitude });
-  return { ...forecast, latitude, longitude, place: label };
+  return composeWeather(forecast, { latitude, longitude, label });
 }
